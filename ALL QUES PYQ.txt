@@ -1,0 +1,226 @@
+Q1: Custom Support Vector Machine (SVM)
+
+
+import numpy as np
+from sklearn.datasets import make_blobs
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+X, y = make_blobs(
+    n_samples=50,
+    n_features=2,
+    centers=2,
+    cluster_std=1.05,
+    random_state=42
+)
+y[y == 0] = -1
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+print("\n--- Q1: Custom SVM Solution ---")
+
+class CustomSVM:
+    def __init__(self, learning_rate=0.01, lambda_param=0.005, n_iterations=1000):
+        self.lr = learning_rate
+        self.lambda_param = lambda_param
+        self.n_iterations = n_iterations
+        self.w = None
+        self.b = None
+
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+        self.w = np.zeros(n_features)
+        self.b = 0
+
+        for _ in range(self.n_iterations):
+            for idx, x_i in enumerate(X):
+                condition = y[idx] * (np.dot(x_i, self.w) + self.b)
+                
+                if condition >= 1:
+                    self.w -= self.lr * (2 * self.lambda_param * self.w)
+                else:
+                    self.w -= self.lr * (2 * self.lambda_param * self.w - x_i * y[idx])
+                    self.b -= self.lr * (-y[idx])
+
+    def predict(self, X):
+        linear_output = np.dot(X, self.w) + self.b
+        return np.sign(linear_output)
+
+svm = CustomSVM()
+svm.fit(X_train, y_train)
+y_pred = svm.predict(X_test)
+accuracy = np.mean(y_pred == y_test)
+
+print("\n## Results:")
+print(f"Optimal Weights (w): {svm.w}")
+print(f"Optimal Bias (b): {svm.b}")
+print(f"Accuracy on Testing Data: {accuracy * 100:.2f}%")
+
+
+
+
+
+Q2: K-Nearest Neighbors (KNN) Implementation
+
+import numpy as np
+
+np.random.seed(0)
+X = np.random.rand(50) * 100 
+Y = np.random.randint(0, 2, 50) 
+training_data = np.column_stack((X, Y))
+new_value = 55.0
+k_value = 5
+
+print("\n--- Q2: Custom K-Nearest Neighbors Solution ---")
+print(f"New Value to Predict (X_new): {new_value}")
+
+def predict_knn(training_data, new_x, k):
+    X_train = training_data[:, 0]
+    y_train = training_data[:, 1]
+    
+    distances_sq = (X_train - new_x)**2
+    
+    k_nearest_indices = np.argsort(distances_sq)[:k]
+    k_nearest_labels = y_train[k_nearest_indices]
+    
+    counts = np.bincount(k_nearest_labels.astype(int))
+    predicted_label = np.argmax(counts) 
+    
+    return int(predicted_label)
+
+predicted_label = predict_knn(training_data, new_value, k=k_value)
+
+X_train = training_data[:, 0]
+y_train = training_data[:, 1]
+distances_sq = (X_train - new_value)**2
+k_nearest_indices = np.argsort(distances_sq)[:k_value]
+k_nearest_labels = y_train[k_nearest_indices]
+
+print("\n## Result:")
+print(f"Labels of the 5 nearest neighbors: {k_nearest_labels}")
+print(f"Predicted Label for {new_value}: **{predicted_label}**")
+
+
+
+
+Q3: Matplotlib Subplots (2x2)
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(12, 10))
+axes = axes.flatten()
+
+print("\n--- Q3: Matplotlib Subplots Solution ---")
+print("Generating 2x2 subplot figure...")
+
+# a) Line Graph (Top Left)
+x_values_a = np.arange(4)
+y_values_a = [8, 3, 6, 0]
+
+axes[0].plot(
+    x_values_a, y_values_a,
+    linestyle='--',
+    linewidth=10.5,
+    marker='*',
+    markersize=30,
+    markerfacecolor='yellow',
+    markeredgecolor='magenta'
+)
+axes[0].set_title('POTTER HEAD')
+axes[0].set_xticks(x_values_a)
+
+
+# b) Bar Graph (Top Right)
+classes_b = ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff']
+values_b = [3, 8, 1, 10]
+
+axes[1].bar(
+    classes_b,
+    values_b,
+    width=0.5,
+    color='hotpink'
+)
+axes[1].set_title('QUIDDITCH CUP')
+axes[1].set_ylabel('Points')
+
+
+# c) Scatter Graph (Bottom Left)
+x_values_c = [1, 3, 4, 5]
+y_values_c = [3, 6, 5, 3]
+
+axes[2].scatter(
+    x_values_c,
+    y_values_c,
+    color='green',
+    s=100
+)
+axes[2].set_title('Magical Coordinates of Forbidden Forest')
+axes[2].set_xlabel('X-Coordinate')
+axes[2].set_ylabel('Y-Coordinate')
+
+
+# d) Pie Chart (Bottom Right)
+classes_d = ['Wingardium Leviosa', 'Avada Kedavra', 'Expecto Patronum', 'Lumos']
+values_d = [35, 25, 20, 15]
+explode_d = [0.2, 0, 0, 0]
+
+axes[3].pie(
+    values_d,
+    labels=classes_d,
+    explode=explode_d,
+    autopct='%1.1f%%',
+    startangle=90
+)
+axes[3].set_title('Famous Spells')
+axes[3].legend(classes_d, title="Spells", loc="upper left")
+
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+Q4: Pandas & NumPy Operations (Iris Dataset)
+
+
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df1 = pd.DataFrame(iris.data, columns=iris.feature_names)
+
+print("--- Q4 Solution ---")
+
+print("\n## a) Statistics about df1 (df1.describe()):")
+print(df1.describe())
+
+df2 = df1.loc[50:100, ['petal length (cm)', 'petal width (cm)']]
+print("\n## b) Extracted df2 (rows 50-100):")
+print(df2.head(3))
+
+df1[df1 > 4.6] = 4.6
+print("\n## c) df1 after clipping values > 4.6 to 4.6 (Tail):")
+print(df1.tail(3))
+
+column_means = df1.mean().values
+print("\n## d) Array of column means (shape (4,)):")
+print(column_means)
+
+arr1 = df1.values.reshape(-1)
+print("\n## e) arr1 (1D array, first 10 elements):")
+print(arr1[:10])
+
+evenarray = arr1[::2]
+oddarray = arr1[1::2]
+print("\n## f) evenarray (first 5):", evenarray[:5])
+
+newarray = np.concatenate((evenarray, oddarray))
+newarray.sort()
+print("\n## g) Joined and Sorted newarray (first 10 elements):")
+print(newarray[:10])
