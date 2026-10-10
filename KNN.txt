@@ -1,0 +1,62 @@
+# 📘 K-Nearest Neighbors (KNN) Regression - House Price Prediction
+# ---------------------------------------------------------------
+
+# Import required libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.neighbors import KNeighborsRegressor
+
+# -----------------------------
+# 1️⃣ Input Data
+# -----------------------------
+data = {
+    'Size_sqft': [1000, 1200, 1500, 1800, 2000, 2300, 2500, 2800, 3000, 3200],
+    'Price_lakh': [50, 55, 60, 65, 75, 80, 90, 100, 110, 120]
+}
+
+df = pd.DataFrame(data)
+print("📊 Dataset:")
+display(df)
+
+# -----------------------------
+# 2️⃣ Train-Test Setup
+# -----------------------------
+X = df[['Size_sqft']]
+y = df['Price_lakh']
+
+# Create and train KNN model
+knn = KNeighborsRegressor(n_neighbors=3)  # you can try 3, 5, 7, etc.
+knn.fit(X, y)
+
+# -----------------------------
+# 3️⃣ Predict for a Range of Values
+# -----------------------------
+X_range = np.linspace(900, 3300, 200).reshape(-1, 1)
+y_pred = knn.predict(X_range)
+
+# -----------------------------
+# 4️⃣ Visualization
+# -----------------------------
+sns.set(style="whitegrid")
+plt.figure(figsize=(8, 5))
+
+# Actual data points
+sns.scatterplot(x='Size_sqft', y='Price_lakh', data=df, color='blue', s=100, label="Actual Data")
+
+# Predicted curve
+plt.plot(X_range, y_pred, color='red', linewidth=2, label="KNN Regression")
+
+plt.title("🏠 KNN Regression - House Price Prediction", fontsize=14)
+plt.xlabel("House Size (sqft)")
+plt.ylabel("Price (₹ lakh)")
+plt.legend()
+plt.show()
+
+# -----------------------------
+# 5️⃣ Predict for a New House
+# -----------------------------
+new_size = np.array([[2200]])
+predicted_price = knn.predict(new_size)[0]
+print(f"💰 Predicted price for 2200 sqft house: ₹{predicted_price:.2f} lakh")
